@@ -18,7 +18,7 @@ function hasWebGL() {
   }
 }
 
-export function createPhoneScene({ canvas, stage, content, caption, progressBar, onFail }) {
+export function createPhoneScene({ canvas, stage, content, caption, progressBar, onFail, onReady }) {
   const mqMobile = window.matchMedia(MOBILE_Q);
   const mqReduce = window.matchMedia(REDUCE_Q);
   const isMobile = () => mqMobile.matches;
@@ -409,6 +409,8 @@ export function createPhoneScene({ canvas, stage, content, caption, progressBar,
         ready = true;
         clearTimeout(failTimer);
         document.body.classList.add('scene-on');
+        // The first frame is up: undo a fallback that a slow chunk may have triggered.
+        if (onReady) onReady();
       }
     }
 
@@ -426,9 +428,11 @@ export function createPhoneScene({ canvas, stage, content, caption, progressBar,
     });
   }
 
+  // Generous, because the three chunk is loaded on demand and a cold cache on a
+  // slow connection can take a while. If it does fire, onReady still recovers.
   failTimer = window.setTimeout(() => {
     if (!document.body.classList.contains('scene-on')) onFail();
-  }, 4000);
+  }, 15000);
 
   start();
 

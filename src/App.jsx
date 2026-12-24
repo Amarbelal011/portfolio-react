@@ -52,6 +52,10 @@ export default function App() {
         document.body.classList.add('no-3d');
         setNo3d(true);
       },
+      onReady: () => {
+        document.body.classList.remove('no-3d');
+        setNo3d(false);
+      },
     });
     return () => scene();
   }, []);
